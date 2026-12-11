@@ -30,6 +30,16 @@ Script por POST.
    prender GitHub Pages: *Settings > Pages > Branch: main / root*.
 7. Abrir la página en la tablet, teclear el PIN y darle permiso a la cámara.
 
+## Cuál cámara
+
+Viene de fábrica con la **frontal**, que es la que sirve con la tablet fija en
+el soporte: la trasera apunta a la pared. En la esquina del visor hay un botón
+para cambiarla; lo que se elija ahí se queda guardado en esa tablet. Si se
+quiere cambiar el valor de fábrica, es `CAMARA` en `js/config.js`.
+
+El preview de la frontal se ve en espejo a propósito, que es como la gente
+espera verse. No afecta la lectura: el QR se decodifica del cuadro original.
+
 ## En la tablet
 
 - Chrome en Android.

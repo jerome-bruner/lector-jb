@@ -18,6 +18,17 @@
  * pública, así que no puede guardar ningún secreto.
  */
 var CONFIG = {
+  /* Cuál cámara usa la tablet.
+   *   'frontal'  la que mira hacia donde está el papá (la del mismo lado que
+   *              la pantalla). Es la que sirve con la tablet fija en el
+   *              soporte, porque la trasera apunta a la pared.
+   *   'trasera'  la de atrás, para cuando alguien trae la tablet en la mano.
+   * También se puede cambiar sobre la marcha con el botón de la cámara que
+   * está en la esquina del visor; lo que se elija ahí se queda guardado en esa
+   * tablet y le gana a lo que diga esta línea.
+   */
+  CAMARA: 'frontal',
+
   API: 'https://script.google.com/macros/s/AKfycbysU5KJO8lOZa2vQlUe0YEm9CUSPw9PSf2ULOVD0_yejUfo7OWVbsOT48c-HtFM7Hby/exec',
   VERSION: '1.0.0'
 };

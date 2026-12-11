@@ -15,6 +15,7 @@
 
   var PIN_GUARDADO = 'lectorjb.pin';
   var COLA_PENDIENTE = 'lectorjb.cola';
+  var CAMARA_ELEGIDA = 'lectorjb.camara';
   var MS_ENTRE_LECTURAS = 2500;   // pausa tras una lectura buena
   var MS_MISMO_CODIGO  = 8000;    // el mismo código no se reenvía tan seguido
 
@@ -28,6 +29,7 @@
   var pausadoHasta = 0;
   var detector = null;
   var corriendo = false;
+  var flujoActual = null;
   var video, lienzo, ctx;
 
   /* ===================== ARRANQUE ===================== */
@@ -41,6 +43,7 @@
     reloj();
     setInterval(reloj, 20000);
     document.getElementById('btnPleno').onclick = pantallaCompleta;
+    document.getElementById('btnCamara').onclick = cambiarCamara;
 
     var guardado = localStorage.getItem(PIN_GUARDADO);
     if (guardado) { pin = guardado; entrar(true); }
@@ -112,16 +115,51 @@
 
   /* ===================== CÁMARA ===================== */
 
+  /* CUAL CAMARA. Con la tablet fija en el soporte la que sirve es la FRONTAL:
+     la trasera apunta a la pared. Por eso ese es el valor que viene de fábrica
+     en config.js. Lo que el usuario elija con el botón del visor se guarda en
+     la tablet y le gana a config.js, para poder acomodarlo en la puerta sin
+     volver a subir nada a GitHub. */
+  function camaraElegida() {
+    var g = '';
+    try { g = localStorage.getItem(CAMARA_ELEGIDA) || ''; } catch (e) {}
+    if (g === 'frontal' || g === 'trasera') return g;
+    return (CONFIG.CAMARA === 'trasera') ? 'trasera' : 'frontal';
+  }
+
+  function cambiarCamara() {
+    var nueva = (camaraElegida() === 'frontal') ? 'trasera' : 'frontal';
+    try { localStorage.setItem(CAMARA_ELEGIDA, nueva); } catch (e) {}
+    abrirCamara();
+  }
+
   function abrirCamara() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       pieVisor('Este navegador no deja usar la cámara. Abre la página en Chrome.');
       return;
     }
+    // Se apaga la cámara anterior antes de pedir la otra: dejarla prendida hace
+    // que algunas tablets contesten con la misma de siempre.
+    corriendo = false;
+    if (flujoActual) {
+      try { flujoActual.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      flujoActual = null;
+    }
+
+    var cual = camaraElegida();
+    // El preview de la frontal se voltea como espejo, que es como la gente
+    // espera verse. No afecta la lectura: el decodificador trabaja sobre el
+    // cuadro original, no sobre lo que se ve en pantalla.
+    video.className = (cual === 'frontal') ? 'espejo' : '';
+    document.getElementById('btnCamara').textContent =
+      (cual === 'frontal') ? 'Frontal' : 'Trasera';
+
     navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: { ideal: 'environment' },
+      video: { facingMode: { ideal: (cual === 'frontal') ? 'user' : 'environment' },
                width: { ideal: 1280 }, height: { ideal: 720 } }
     }).then(function (flujo) {
+      flujoActual = flujo;
       video.srcObject = flujo;
       return video.play();
     }).then(function () {
